@@ -23,13 +23,12 @@ Setiap tantangan memiliki petunjuk yang menjelaskan:
 
 Setiap tantangan memiliki tiga test case: satu publik dan dua tersembunyi. Sistem memeriksa nilai yang muncul setelah label output yang ditentukan. Penulisan label harus sama persis dengan instruksi. Rubrik penilaian juga tersedia pada tab **Penilaian**, sedangkan materi terkait ada pada tab **Materi**.
 
-## Jadwal pengerjaan
+## Mode pengembangan dan durasi
 
-- Tantangan mulai dibuka pada **Rabu, 9 Desember 2026 pukul 09.00 WIB (Asia/Jakarta, UTC+7)**.
-- Sebelum waktu tersebut, editor dan tombol mulai sesi tetap terkunci.
-- Setiap peserta mendapatkan waktu **120 menit** sejak menekan Mulai Sesi.
-- Sesi tidak dapat diulang melalui kontrol pada aplikasi siswa.
-- Backend Apps Script juga menolak submission yang masuk sebelum jadwal pembukaan.
+- Aplikasi dapat dibuka dan dikerjakan kapan saja selama tahap pengembangan/testing.
+- Siswa memulai sesi dengan menekan **Mulai Sesi**; timer **120 menit** berjalan sejak tombol ditekan.
+- Editor dan tantangan terkunci kembali setelah waktu sesi habis.
+- Backend Apps Script tidak menerapkan pembatasan tanggal/jam pembukaan.
 
 ## Alur siswa
 
