@@ -1,28 +1,37 @@
 # C++ Mission Lab — ICT Class
 
-Platform ujian praktik C++ untuk siswa SMP. Versi ini berisi **5 tantangan** dengan tingkat **Easy, Medium, dan Hard**, compiler C++20 WebAssembly, editor CodeMirror, STDIN interaktif, pengujian otomatis, timer sesi, proteksi pelanggaran, dan integrasi Google Spreadsheet.
+Platform ujian praktik C++ untuk siswa SMP. Aplikasi menyediakan **5 tantangan bertingkat Easy, Medium, dan Hard**, compiler C++20 WebAssembly, editor CodeMirror, STDIN, pengujian otomatis, timer sesi, proteksi pelanggaran, dan integrasi Google Spreadsheet.
 
-## Daftar 5 tantangan
+## Daftar tantangan
 
 | No. | Tantangan | Level | Materi utama |
 |---:|---|---|---|
-| 1 | Kalkulator Belanja | Easy | Variabel, input/output, perkalian |
-| 2 | Pemeriksa Kelulusan | Easy | Operator perbandingan, if-else |
-| 3 | Tarif Parkir Sekolah | Medium | switch-case, if-else, aritmatika |
-| 4 | Rata-rata dan Predikat | Medium | double, rata-rata, if-else berantai |
-| 5 | Rekap Nilai Satu Kelas | Hard | Array, for, penghitungan, pencarian nilai tertinggi |
+| 1 | Toko Alat Tulis | Easy | Variabel, switch-case, if bertingkat, diskon, biaya QRIS |
+| 2 | Tagihan Listrik Rumah | Easy | switch-case, if, persentase, perhitungan tagihan |
+| 3 | Pengiriman Paket | Medium | switch-case, beberapa kondisi, biaya ekspres dan asuransi |
+| 4 | Analisis Nilai Satu Kelas | Medium | Array, dua perulangan for, rata-rata, nilai tertinggi/terendah |
+| 5 | Sistem Kasir Multi-Pelanggan | Hard | Fungsi, parameter, array sejajar, for, switch-case, diskon bertingkat, rekap |
 
-Setiap tantangan memiliki instruksi terpisah yang menjelaskan **Input**, **Proses**, **Output**, dan contoh input/output. Setiap tantangan juga memiliki tiga test case: satu publik dan dua tersembunyi. Label output yang diminta harus ditulis persis seperti pada instruksi agar dapat diperiksa oleh sistem.
+## Bentuk instruksi dan pengujian
+
+Setiap tantangan memiliki petunjuk yang menjelaskan:
+1. **Tujuan tantangan** dan permasalahan yang harus diselesaikan.
+2. **Input**, urutan data yang dimasukkan, serta rentang nilai yang diperbolehkan.
+3. **Proses**, rumus, tarif, aturan diskon, dan kondisi yang harus diterapkan.
+4. **Output**, nama label yang harus ditampilkan oleh program.
+5. **Contoh input dan output** sebagai acuan hasil.
+
+Setiap tantangan memiliki tiga test case: satu publik dan dua tersembunyi. Sistem memeriksa nilai yang muncul setelah label output yang ditentukan. Penulisan label harus sama persis dengan instruksi. Rubrik penilaian juga tersedia pada tab **Penilaian**, sedangkan materi terkait ada pada tab **Materi**.
 
 ## Alur siswa
 
 1. Siswa memasukkan nama lengkap dan menekan **Mulai Sesi**.
 2. Siswa mendapat waktu **60 menit** untuk mengerjakan lima tantangan dalam satu sesi.
 3. Tantangan dapat dipilih dan dikerjakan dalam urutan apa pun.
-4. Siswa menggunakan **Run Code** untuk mencoba program sendiri dan **Check Tests** untuk menjalankan tiga pengujian otomatis.
-5. Setelah pengujian selesai, siswa dapat mengirim hasil melalui **Submit Mission**.
-6. Siswa dapat menekan **Reset Sesi** untuk memulai jatah 60 menit baru. Draft kode dan progres tantangan tetap tersimpan.
-7. Gunakan **Ganti Peserta** untuk mengakhiri sesi peserta saat ini dan memulai sesi dengan nama berbeda.
+4. **Run Code** menjalankan program dengan input siswa. **Check Tests** menjalankan tiga input pengujian otomatis.
+5. Setelah pengujian, siswa dapat mengirim hasil melalui **Submit Mission**.
+6. **Reset Sesi** memulai jatah 60 menit baru. Draft kode dan progres tantangan tetap tersimpan.
+7. **Ganti Peserta** mengakhiri sesi peserta saat ini dan memulai sesi dengan nama berbeda.
 
 ## Timer dan proteksi
 
@@ -32,8 +41,8 @@ Setiap tantangan memiliki instruksi terpisah yang menjelaskan **Input**, **Prose
 - Seleksi teks soal dan menu konteks dibatasi.
 - Shortcut screenshot, print, Developer Tools, dan View Source dikenai penalti.
 - Meninggalkan tab Mission Lab dikenai penalti.
-- Jika waktu habis, sesi dan editor dikunci. Kode pada tantangan yang sedang terbuka diuji otomatis dan dikirim ke Google Spreadsheet dengan jenis submit `OTOMATIS - WAKTU HABIS`.
-- Proteksi browser adalah penghalang, bukan jaminan anti-cheat mutlak. Screenshot sistem operasi, kamera eksternal, dan beberapa jalur Developer Tools tidak dapat dipastikan terblokir oleh halaman web.
+- Jika waktu habis, sesi dan editor dikunci. Kode tantangan yang sedang terbuka diuji otomatis dan dikirim ke Google Spreadsheet dengan jenis submit `OTOMATIS - WAKTU HABIS`.
+- Proteksi browser merupakan deterrent, bukan jaminan anti-cheat mutlak. Screenshot sistem operasi, kamera eksternal, dan beberapa jalur Developer Tools tidak dapat dipastikan terblokir oleh halaman web.
 
 ## Compiler
 
@@ -41,29 +50,29 @@ Setiap tantangan memiliki instruksi terpisah yang menjelaskan **Input**, **Prose
 - Runtime: `@bjorn3/browser_wasi_shim@0.4.2`.
 - Kompilasi dan eksekusi berjalan pada Web Worker.
 - Run Code mendukung input interaktif untuk `cin` dan `getline()` pada browser yang mendukung `SharedArrayBuffer`. Browser tanpa dukungan tersebut menggunakan STDIN manual.
-- Check Tests menjalankan input otomatis dari sistem; siswa tidak perlu mengetik input pengujian.
+- Check Tests menggunakan input otomatis; siswa tidak perlu mengetik ulang input pengujian.
 - Setiap test case dijalankan dalam instance WebAssembly terpisah.
-- Batas runtime setiap program/test case adalah lima detik untuk mencegah infinite loop.
+- Batas runtime per program/test case: lima detik untuk mencegah infinite loop.
 - Kunjungan pertama memerlukan koneksi internet untuk memuat dependensi CDN.
 
 ## Integrasi Google Spreadsheet
 
 1. Buka Spreadsheet tujuan → Extensions → Apps Script.
-2. Ganti isi Apps Script dengan file `Code.gs` dari repository.
-3. Jalankan `setup()` satu kali.
+2. Ganti isi Apps Script dengan file `Code.gs` terbaru dari repository.
+3. Jalankan `setup()` satu kali. Script menambahkan header yang belum ada tanpa menghapus data lama.
 4. Buka **Deploy → Manage deployments → Edit → New version → Deploy**.
-5. Pertahankan URL `/exec` yang sama. URL yang telah diatur di `js/config.js` dapat tetap digunakan jika deployment yang sama diperbarui.
+5. Pertahankan URL `/exec` yang sama. URL yang telah diatur pada `js/config.js` dapat tetap digunakan bila deployment yang sama diperbarui.
 
-Google Sheets mencatat pengiriman tantangan serta aktivitas Run Code dan Check Tests. Data mencakup nama peserta, tantangan, kode, status eksekusi, input/output, skor, durasi, pelanggaran, jenis aktivitas, dan ID pengiriman untuk mencegah duplikasi.
+Google Sheets mencatat submission dan aktivitas Run Code/Check Tests. Data dapat mencakup nama peserta, tantangan, kode, status eksekusi, STDIN, STDOUT, skor, durasi, pelanggaran, jenis aktivitas, dan ID pengiriman untuk mencegah duplikasi. Backend hanya menerima nama tantangan yang terdaftar pada `allowedTasks` di `Code.gs`; daftar tersebut harus disesuaikan saat nama tantangan diganti.
 
 ## Penyimpanan data
 
-- Draft kode, progres, input standar, timer, dan penalti disimpan pada `localStorage` browser.
+- Draft kode, progres, input standar, timer, dan penalti disimpan pada `localStorage`.
 - Data sesi dan draft dipisahkan berdasarkan nama peserta.
-- Draft otomatis disimpan saat kode berubah dan saat halaman ditutup atau berpindah ke background.
-- Data lokal hanya tersedia pada browser/perangkat yang sama. Data tidak otomatis tersinkron ke perangkat lain.
+- Draft otomatis disimpan saat kode berubah dan ketika halaman berpindah ke background atau ditutup.
+- Penyimpanan lokal hanya berlaku pada browser/perangkat yang sama; data tidak otomatis tersinkron ke perangkat lain.
 - Antrean pengiriman yang tertunda disimpan di browser dan dicoba kembali saat halaman dibuka lagi.
-- Nilai otomatis sebaiknya tetap ditinjau guru bersama source code siswa.
+- Nilai otomatis sebaiknya ditinjau guru bersama source code siswa.
 
 ## Deployment GitHub Pages
 
