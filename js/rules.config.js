@@ -4,10 +4,13 @@
  * Session timer and compiler remain active.
  */
 window.MISSION_RULES = Object.freeze({
-  restrictClipboard: false,
-  penalizeTabSwitch: false,
-  penalizeContextMenu: false,
-  penalizeSystemShortcuts: false,
-  penaltyMinutes: 0,
+  // Website is temporarily closed while the teacher prepares the next session.
+  siteLocked: true,
+  siteLockMessage: 'Mission Labs sedang ditutup sementara oleh pengajar. Silakan tunggu informasi pembukaan berikutnya.',
+  restrictClipboard: true,
+  penalizeTabSwitch: true,
+  penalizeContextMenu: true,
+  penalizeSystemShortcuts: true,
+  penaltyMinutes: 5,
   sessionMinutes: 120
 });
