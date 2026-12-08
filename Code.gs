@@ -216,7 +216,6 @@ function saveSubmission_(payload) {
   const name = String(payload.name || '').trim();
   const task = String(payload.task || '').trim();
   const code = String(payload.code || '');
-  if (Date.now() < new Date('2026-12-09T09:00:00+07:00').getTime()) throw new Error('Mission Labs baru dibuka pada Rabu, 9 Desember 2026 pukul 09.00 WIB.');
   if (!name || !task || !code.trim()) throw new Error('Nama, tugas, dan kode wajib diisi.');
   if (name.length > 120) throw new Error('Nama terlalu panjang.');
   if (code.length > 45000) throw new Error('Kode C++ melebihi batas 45.000 karakter.');
