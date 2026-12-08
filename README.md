@@ -6,11 +6,16 @@ Platform ujian praktik C++ untuk siswa SMP. Aplikasi menyediakan **5 tantangan b
 
 | No. | Tantangan | Level | Materi utama |
 |---:|---|---|---|
-| 1 | Toko Alat Tulis | Easy | Variabel, switch-case, if bertingkat, diskon, biaya QRIS |
+| 1 | Toko Alat Tulis | Easy | Contoh solusi tersedia di editor; variabel, switch-case, if bertingkat, diskon, biaya QRIS |
 | 2 | Tagihan Listrik Rumah | Easy | switch-case, if, persentase, perhitungan tagihan |
 | 3 | Pengiriman Paket | Medium | switch-case, beberapa kondisi, biaya ekspres dan asuransi |
 | 4 | Analisis Nilai Satu Kelas | Medium | Array, dua perulangan for, rata-rata, nilai tertinggi/terendah |
 | 5 | Sistem Kasir Multi-Pelanggan | Hard | Fungsi, parameter, array sejajar, for, switch-case, diskon bertingkat, rekap |
+
+## Contoh solusi
+
+- Tantangan nomor 1 (**Toko Alat Tulis**) sudah terisi dengan contoh program C++ lengkap yang mengikuti instruksi dan test case.
+- Tantangan nomor 2–5 tetap dimulai dari template kosong agar siswa dapat mengerjakan sendiri dengan menjadikan nomor 1 sebagai referensi.
 
 ## Bentuk instruksi dan pengujian
 
