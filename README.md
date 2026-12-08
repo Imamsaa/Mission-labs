@@ -59,10 +59,12 @@ Setiap tantangan memiliki tiga test case: satu publik dan dua tersembunyi. Siste
 1. Buka Spreadsheet tujuan → Extensions → Apps Script.
 2. Ganti isi Apps Script dengan file `Code.gs` terbaru dari repository.
 3. Jalankan `setup()` satu kali. Script menambahkan header yang belum ada tanpa menghapus data lama.
-4. Buka **Deploy → Manage deployments → Edit → New version → Deploy**.
-5. Pertahankan URL `/exec` yang sama. URL yang telah diatur pada `js/config.js` dapat tetap digunakan bila deployment yang sama diperbarui.
+4. Pastikan deployment Web App dijalankan sebagai akun pemilik dan aksesnya **Anyone**.
+5. Buka **Deploy → Manage deployments → Edit → New version → Deploy**.
+6. Pertahankan URL `/exec` yang sama. URL yang telah diatur pada `js/config.js` dapat tetap digunakan bila deployment yang sama diperbarui.
+7. Backend menjalankan pemeriksaan kesehatan dengan `schemaVersion: 3). Pemeriksaan memastikan Script Properties berisi Spreadsheet ID dan sheet `Hasil Tugas C++` tersedia. Bila belum, jalankan `setup()` satu kali dari editor Apps Script.
 
-Google Sheets mencatat submission dan aktivitas Run Code/Check Tests. Data dapat mencakup nama peserta, tantangan, kode, status eksekusi, STDIN, STDOUT, skor, durasi, pelanggaran, jenis aktivitas, dan ID pengiriman untuk mencegah duplikasi. Backend hanya menerima nama tantangan yang terdaftar pada `allowedTasks` di `Code.gs`; daftar tersebut harus disesuaikan saat nama tantangan diganti.
+Google Sheets mencatat submission dan aktivitas Run Code/Check Tests. Data dapat mencakup nama peserta, tantangan, kode, status eksekusi, STDIN, STDOUT, skor, durasi, pelanggaran, jenis aktivitas, dan ID pengiriman untuk mencegah duplikasi. Backend hanya menerima nama tantangan yang terdaftar pada `allowedTasks` di `Code.gs`; daftar tersebut harus disesuaikan saat nama tantangan diganti. Frontend memeriksa versi backend sebelum mengirim log aktivitas maupun submission manual/otomatis.
 
 ## Penyimpanan data
 
