@@ -33,16 +33,15 @@ Setiap tantangan memiliki tiga test case: satu publik dan dua tersembunyi. Siste
 6. **Reset Sesi** memulai jatah 60 menit baru. Draft kode dan progres tantangan tetap tersimpan.
 7. **Ganti Peserta** mengakhiri sesi peserta saat ini dan memulai sesi dengan nama berbeda.
 
-## Timer dan proteksi
+## Timer dan mode latihan bebas
 
 - Durasi setiap sesi: **60 menit**.
-- Setiap pelanggaran yang terdeteksi mengurangi waktu lima menit.
-- Copy, cut, paste, dan drag-and-drop kode dibatasi.
-- Seleksi teks soal dan menu konteks dibatasi.
-- Shortcut screenshot, print, Developer Tools, dan View Source dikenai penalti.
-- Meninggalkan tab Mission Lab dikenai penalti.
-- Jika waktu habis, sesi dan editor dikunci. Kode tantangan yang sedang terbuka diuji otomatis dan dikirim ke Google Spreadsheet dengan jenis submit `OTOMATIS - WAKTU HABIS`.
-- Proteksi browser merupakan deterrent, bukan jaminan anti-cheat mutlak. Screenshot sistem operasi, kamera eksternal, dan beberapa jalur Developer Tools tidak dapat dipastikan terblokir oleh halaman web.
+- Anti-cheating dinonaktifkan sementara untuk pengujian manual.
+- Copy, cut, paste, dan drag-and-drop diizinkan.
+- Menu konteks / klik kanan dan shortcut sistem diizinkan.
+- Berpindah tab atau meninggalkan halaman tidak mengurangi waktu.
+- Timer, penguncian sesi saat waktu habis, compiler, dan pengiriman otomatis tetap aktif.
+
 
 ## Compiler
 
