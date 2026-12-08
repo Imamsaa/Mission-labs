@@ -6,7 +6,6 @@
  * Schema migration is additive: existing columns and rows are preserved.
  */
 const SHEET_NAME = 'Hasil Tugas C++';
-const MISSION_SITE_LOCKED_ = true;
 const TIME_ZONE = 'Asia/Jakarta';
 const HEADERS = [
   'Nama Peserta', 'Tugas', 'Waktu Submit', 'Kode C++', 'Status',
@@ -150,7 +149,6 @@ function jsonpResponse_(result, callback) {
 }
 
 function receiveChunk_(params) {
-  if (MISSION_SITE_LOCKED_) throw new Error('Mission Labs sedang dikunci sementara oleh pengajar.');
   const session = String(params.session || '');
   const index = Number(params.index);
   const total = Number(params.total);
