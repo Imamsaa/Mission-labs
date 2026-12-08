@@ -6,7 +6,9 @@
 window.MISSION_RULES = Object.freeze({
   // Website is temporarily closed while the teacher prepares the next session.
   siteLocked: true,
-  siteLockMessage: 'Mission Labs sedang ditutup sementara oleh pengajar. Silakan tunggu informasi pembukaan berikutnya.',
+  siteOpensAt: '2026-12-09T09:00:00+07:00',
+  siteOpenLabel: 'Rabu, 9 Desember 2026 pukul 09.00 WIB',
+  siteLockMessage: 'Mission Labs akan dibuka sesuai jadwal yang ditampilkan pada hitung mundur.',
   restrictClipboard: true,
   penalizeTabSwitch: true,
   penalizeContextMenu: true,
