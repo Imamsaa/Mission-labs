@@ -30,7 +30,7 @@ Setiap tantangan memiliki tiga test case: satu publik dan dua tersembunyi. Siste
 
 ## Status akses dan aturan pengerjaan
 
-- Website saat ini **dikunci sementara melalui frontend**. Siswa belum dapat memulai sesi, menjalankan kode, menguji, atau mengirim jawaban dari antarmuka.
+- Website tetap dikunci melalui frontend sampai **Rabu, 9 Desember 2026 pukul 09.00 WIB**. Layar menampilkan hitung mundur dan akses terbuka otomatis ketika waktu tiba.
 - Penguncian hanya berlaku pada frontend; backend Apps Script tetap menerima submission seperti biasa.
 - Durasi sesi tetap **120 menit** setelah website dibuka kembali.
 - Anti-cheating aktif: copy, cut, paste, drag-and-drop, pindah tab, klik kanan pada area soal, dan shortcut sistem dibatasi.
