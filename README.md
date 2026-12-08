@@ -23,19 +23,26 @@ Setiap tantangan memiliki petunjuk yang menjelaskan:
 
 Setiap tantangan memiliki tiga test case: satu publik dan dua tersembunyi. Sistem memeriksa nilai yang muncul setelah label output yang ditentukan. Penulisan label harus sama persis dengan instruksi. Rubrik penilaian juga tersedia pada tab **Penilaian**, sedangkan materi terkait ada pada tab **Materi**.
 
+## Jadwal pengerjaan
+
+- Tantangan mulai dibuka pada **Rabu, 9 Desember 2026 pukul 09.00 WIB (Asia/Jakarta, UTC+7)**.
+- Sebelum waktu tersebut, editor dan tombol mulai sesi tetap terkunci.
+- Setiap peserta mendapatkan waktu **120 menit** sejak menekan Mulai Sesi.
+- Backend Apps Script juga menolak submission yang masuk sebelum jadwal pembukaan.
+
 ## Alur siswa
 
 1. Siswa memasukkan nama lengkap dan menekan **Mulai Sesi**.
-2. Siswa mendapat waktu **60 menit** untuk mengerjakan lima tantangan dalam satu sesi.
+2. Siswa mendapat waktu **120 menit** untuk mengerjakan lima tantangan dalam satu sesi.
 3. Tantangan dapat dipilih dan dikerjakan dalam urutan apa pun.
 4. **Run Code** menjalankan program dengan input siswa. **Check Tests** menjalankan tiga input pengujian otomatis.
 5. Setelah pengujian, siswa dapat mengirim hasil melalui **Submit Mission**.
-6. **Reset Sesi** memulai jatah 60 menit baru. Draft kode dan progres tantangan tetap tersimpan.
+6. **Reset Sesi** memulai jatah 120 menit baru. Draft kode dan progres tantangan tetap tersimpan.
 7. **Ganti Peserta** mengakhiri sesi peserta saat ini dan memulai sesi dengan nama berbeda.
 
 ## Timer dan mode latihan bebas
 
-- Durasi setiap sesi: **60 menit**.
+- Durasi setiap sesi: **120 menit**.
 - Anti-cheating dinonaktifkan sementara untuk pengujian manual.
 - Copy, cut, paste, dan drag-and-drop diizinkan.
 - Menu konteks / klik kanan dan shortcut sistem diizinkan.
