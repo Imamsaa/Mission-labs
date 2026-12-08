@@ -13,7 +13,9 @@ const RULES = Object.freeze({
   penaltyMinutes: 5,
   ...(window.MISSION_RULES || {})
 });
-const SITE_LOCKED = Boolean(RULES.siteLocked);
+const SITE_OPENS_AT = Number.isFinite(Date.parse(RULES.siteOpensAt || '')) ? Date.parse(RULES.siteOpensAt) : NaN;
+const SITE_OPEN_LABEL = String(RULES.siteOpenLabel || 'jadwal pembukaan berikutnya');
+let SITE_LOCKED = Boolean(RULES.siteLocked) && (!Number.isFinite(SITE_OPENS_AT) || Date.now() < SITE_OPENS_AT);
 const SITE_LOCK_MESSAGE = String(RULES.siteLockMessage || 'Mission Labs sedang dikunci sementara oleh pengajar.');
 document.documentElement.classList.toggle('clipboard-protection-enabled', Boolean(RULES.restrictClipboard));
 const ICON_PATHS = Object.freeze({
@@ -535,25 +537,34 @@ function updateOpeningGateUI() {
   const nameLabel = document.querySelector('label[for="startStudentName"]');
   const note = document.querySelector('.start-session-note span');
 
+  if (SITE_LOCKED && Number.isFinite(SITE_OPENS_AT) && Date.now() >= SITE_OPENS_AT) {
+    SITE_LOCKED = false;
+    updateSessionLock();
+    return;
+  }
+
   if (SITE_LOCKED) {
-    if (timerLabel) timerLabel.textContent = 'AKSES DITUTUP';
-    $('#timerDisplay').textContent = 'LOCKED';
+    const secondsUntilOpen = Math.max(0, Math.ceil((SITE_OPENS_AT - Date.now()) / 1000));
+    const countdown = formatDurationForSheet(secondsUntilOpen);
+    if (timerLabel) timerLabel.textContent = 'DIBUKA DALAM';
+    $('#timerDisplay').textContent = countdown;
     $('#timerDisplay').style.color = '';
     if (startButton) startButton.disabled = true;
-    if (startLabel) startLabel.textContent = 'Akses Ditutup';
+    if (startLabel) startLabel.textContent = 'Menunggu Pembukaan';
     if (nameInput) nameInput.disabled = true;
     if (nameLabel) nameLabel.hidden = true;
-    if (note) note.textContent = 'Akses sementara dikunci oleh pengajar';
-    $('#startSessionTitle').textContent = 'Mission Labs sedang dikunci';
-    $('#startSessionDescription').textContent = SITE_LOCK_MESSAGE;
-    $('#sessionLockTitle').textContent = 'Akses ditutup oleh pengajar';
-    $('#sessionLockMessage').textContent = SITE_LOCK_MESSAGE;
+    if (note) note.textContent = 'Ujian dibuka dalam ' + countdown + ' · ' + SITE_OPEN_LABEL;
+    $('#startSessionTitle').textContent = 'Ujian segera dibuka';
+    $('#startSessionDescription').textContent = 'Mission Labs dapat mulai dikerjakan pada ' + SITE_OPEN_LABEL + '. Silakan tunggu hingga hitung mundur selesai.';
+    $('#sessionLockTitle').textContent = 'Ujian belum dibuka';
+    $('#sessionLockMessage').textContent = 'Tantangan akan terbuka otomatis dalam ' + countdown + ' (' + SITE_OPEN_LABEL + ').';
     return;
   }
 
   if (nameInput) nameInput.disabled = false;
   if (nameLabel) nameLabel.hidden = false;
   if (timerLabel) timerLabel.textContent = 'SISA WAKTU';
+  if (note) note.textContent = '120 menit · 5 tantangan · Dibuka ' + SITE_OPEN_LABEL;
   if (startButton) startButton.disabled = false;
   if (startLabel) startLabel.textContent = 'Mulai Sesi';
 
