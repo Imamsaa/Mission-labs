@@ -30,11 +30,12 @@ Setiap tantangan memiliki tiga test case: satu publik dan dua tersembunyi. Siste
 
 ## Status akses dan aturan pengerjaan
 
-- Website saat ini **dikunci sementara oleh pengajar**. Siswa belum dapat memulai sesi, menjalankan kode, menguji, atau mengirim jawaban.
+- Website saat ini **dikunci sementara melalui frontend**. Siswa belum dapat memulai sesi, menjalankan kode, menguji, atau mengirim jawaban dari antarmuka.
+- Penguncian hanya berlaku pada frontend; backend Apps Script tetap menerima submission seperti biasa.
 - Durasi sesi tetap **120 menit** setelah website dibuka kembali.
 - Anti-cheating aktif: copy, cut, paste, drag-and-drop, pindah tab, klik kanan pada area soal, dan shortcut sistem dibatasi.
 - Setiap pelanggaran yang terdeteksi mengurangi waktu **5 menit**.
-- Untuk membuka kembali website, ubah `siteLocked` menjadi `false` pada `js/rules.config.js`, ubah pengunci server di `Code.gs`, lalu deploy ulang GitHub Pages dan Apps Script.
+- Untuk membuka kembali website, ubah `siteLocked` menjadi `false` pada `js/rules.config.js`, lalu deploy ulang GitHub Pages. Apps Script tidak perlu diubah untuk mengatur akses frontend.
 
 ## Alur siswa
 
