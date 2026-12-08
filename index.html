@@ -29,7 +29,7 @@
     <header class="topbar">
       <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 4l-4 16"/></svg></span><span class="brand-title">C++ MISSION LAB</span></a>
       <div class="event-label"><span class="live-dot"></span> ICT CLASS <span class="event-divider">/</span> PRACTICAL CHALLENGE</div>
-      <div class="top-actions"><div class="timer-chip"><span class="timer-icon" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span id="timerDisplay">09:00</span><span class="timer-label">DIBUKA WIB</span></div><span class="penalty-chip" id="penaltyChip" hidden title="Total pengurangan waktu"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 2.5 17.4A2 2 0 0 0 4.2 20h15.6a2 2 0 0 0 1.7-2.6L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 3h.01"/></svg><span id="penaltyDisplay">−05:00</span></span></div>
+      <div class="top-actions"><div class="timer-chip"><span class="timer-icon" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span id="timerDisplay">120:00</span><span class="timer-label">SISA WAKTU</span></div><span class="penalty-chip" id="penaltyChip" hidden title="Total pengurangan waktu"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 2.5 17.4A2 2 0 0 0 4.2 20h15.6a2 2 0 0 0 1.7-2.6L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 3h.01"/></svg><span id="penaltyDisplay">−05:00</span></span></div>
     </header>
     <div class="workspace">
       <aside class="sidebar panel">
@@ -49,7 +49,7 @@
       <section class="editor-panel panel">
         <div class="editor-topbar"><div class="editor-file-tabs" id="editorFileTabs"><button type="button" class="file-tab editor-file-tab active" data-editor-file="main.cpp"><span class="file-dot"></span><span>main.cpp</span></button></div><div class="editor-tools"><span class="editor-policy-chip">C++20 · WEBASSEMBLY</span><button id="resetCodeBtn" class="tool-btn"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/></svg><span>Reset</span></button></div></div>
         <div class="editor-caption"><span><i class="status-dot"></i> EDITOR</span><span id="editorStatus">Draft tersimpan lokal</span></div>
-        <div id="editorHost" class="editor-host"><textarea id="codeFallback" spellcheck="false" aria-label="Editor kode C++"></textarea><div id="sessionLockOverlay" class="session-lock-overlay"><div class="session-lock-card"><span class="session-lock-icon"><svg class="ui-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><strong id="sessionLockTitle">Sesi belum dimulai</strong><p id="sessionLockMessage">Baca tantangan terlebih dahulu. Editor akan terbuka Rabu, 9 Desember 2026 pukul 09.00 WIB.</p><small>Waktu pengerjaan dimulai saat sesi dibuka.</small></div></div></div>
+        <div id="editorHost" class="editor-host"><textarea id="codeFallback" spellcheck="false" aria-label="Editor kode C++"></textarea><div id="sessionLockOverlay" class="session-lock-overlay"><div class="session-lock-card"><span class="session-lock-icon"><svg class="ui-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><strong id="sessionLockTitle">Sesi belum dimulai</strong><p id="sessionLockMessage">Baca tantangan terlebih dahulu. Editor terbuka setelah kamu memulai sesi.</p><small>Waktu pengerjaan dimulai saat sesi dibuka.</small></div></div></div>
         <div id="editorResizeHandle" class="editor-resize-handle" role="separator" aria-orientation="horizontal" aria-label="Tarik untuk mengubah tinggi editor" aria-controls="editorHost" aria-valuemin="240" aria-valuemax="900" aria-valuenow="360" tabindex="0">
           <span class="editor-resize-grip" aria-hidden="true"></span>
           <small>DRAG UNTUK MEMPERBESAR EDITOR</small>
@@ -101,7 +101,7 @@
       <label for="startStudentName">NAMA LENGKAP</label>
       <input id="startStudentName" type="text" maxlength="120" placeholder="Contoh: Ahmad Fulan" autocomplete="name" required>
       <p id="startSessionError" class="start-session-error" role="alert" hidden>Nama lengkap wajib diisi.</p>
-      <div class="start-session-note"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>120 menit · 5 tantangan · Dibuka Rabu, 9 Desember 2026 pukul 09.00 WIB</span></div>
+      <div class="start-session-note"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>120 menit · 5 tantangan · Mode pengembangan</span></div>
       <button id="startSessionSubmit" class="btn btn-primary start-session-button" type="submit"><span id="startSessionSubmitLabel">Mulai Sesi</span><svg class="ui-icon" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
     </form>
   </div>
@@ -110,6 +110,6 @@
   </div>
   <div id="loadingOverlay" class="loading-overlay hidden"><div class="loading-card"><div class="loader-ring"></div><p class="eyebrow">WASM COMPILER</p><h2 id="loadingTitle">Menyiapkan compiler...</h2><p id="loadingMessage">Menginisialisasi C++ di browser.</p><div class="loading-progress"><span id="loadingProgress"></span></div><small>Proses pertama kali bisa membutuhkan waktu lebih lama.</small></div></div>
   <script src="./js/config.js"></script>
-  <script src="./js/rules.config.js?v=scheduled-open-20261209"></script>
-  <script type="module" src="./js/app.js?v=no-session-reset-20261209"></script>
+  <script src="./js/rules.config.js?v=dev-open-20261209"></script>
+  <script type="module" src="./js/app.js?v=dev-open-20261209"></script>
 </body></html>
