@@ -35,9 +35,6 @@ function icon(name,size=14,className='') {
 
 const SESSION_MINUTES = Math.max(1, Number(RULES.sessionMinutes) || 120);
 const SESSION_SECONDS = SESSION_MINUTES * 60;
-const SESSION_OPENS_AT = Number.isFinite(Date.parse(RULES.opensAt || '')) ? Date.parse(RULES.opensAt) : 0;
-const SESSION_OPENS_AT_LABEL = RULES.opensAtLabel || new Intl.DateTimeFormat('id-ID', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Asia/Jakarta' }).format(new Date(SESSION_OPENS_AT)) + ' WIB';
-function isSessionAvailable() { return Date.now() >= SESSION_OPENS_AT; }
 const INTERACTIVE_INPUT_CAPACITY = 65536;
 const INTERACTIVE_INPUT_SUPPORTED = typeof SharedArrayBuffer === 'function' &&
   typeof Atomics === 'object' && typeof Atomics.wait === 'function' &&
@@ -183,13 +180,6 @@ let currentTask = 0, activeDraftTaskId = null, activeEditorFile = 'main.cpp', su
 let compileWorker = null, runtimeWorker = null, cancelActive = null;
 let sessionStarted = Boolean(Number(localStorage.getItem(START_KEY)));
 let sessionFinished = localStorage.getItem(FINISHED_KEY) === '1';
-// Do not resume an old/manual session before the scheduled opening time.
-if (!isSessionAvailable()) {
-  sessionStarted = false;
-  sessionFinished = false;
-  localStorage.removeItem(START_KEY);
-  localStorage.setItem(FINISHED_KEY, '0');
-}
 // Migrate an older paused session once, then discard its break-mode state.
 try {
   const legacyBreak = JSON.parse(localStorage.getItem('cppMissionLab_breakState_v3') || 'null');
@@ -454,30 +444,15 @@ function baseRemaining() {
 }
 function remainingSeconds() { return baseRemaining(); }
 function updateOpeningGateUI() {
-  const available = isSessionAvailable();
   const timerLabel = document.querySelector('.timer-label');
   const startButton = $('#startSessionSubmit');
   const startLabel = $('#startSessionSubmitLabel');
 
-  if (timerLabel) timerLabel.textContent = available ? 'SISA WAKTU' : 'DIBUKA WIB';
-
-  if (!available) {
-    $('#timerDisplay').textContent = '09:00';
-    $('#timerDisplay').style.color = '';
-    if (startButton) startButton.disabled = true;
-    if (startLabel) startLabel.textContent = 'Dibuka pukul 09.00 WIB';
-    if (!sessionStarted && !sessionFinished) {
-      $('#startSessionTitle').textContent = 'Tantangan belum dibuka';
-      $('#startSessionDescription').textContent = 'Mission Labs dapat mulai dikerjakan pada ' + SESSION_OPENS_AT_LABEL + '. Durasi pengerjaan adalah ' + SESSION_MINUTES + ' menit sejak sesi dimulai.';
-      $('#sessionLockTitle').textContent = 'Tantangan belum dibuka';
-      $('#sessionLockMessage').textContent = 'Editor dan tantangan akan terbuka pada ' + SESSION_OPENS_AT_LABEL + '.';
-    }
-    return;
-  }
-
+  if (timerLabel) timerLabel.textContent = 'SISA WAKTU';
   if (startButton) startButton.disabled = false;
+  if (startLabel) startLabel.textContent = 'Mulai Sesi';
+
   if (!sessionStarted && !sessionFinished) {
-    if (startLabel) startLabel.textContent = 'Mulai Sesi';
     $('#startSessionTitle').textContent = 'Siap memulai tantangan?';
     $('#startSessionDescription').textContent = 'Masukkan nama lengkap sebelum memulai latihan. Timer ' + SESSION_MINUTES + ' menit akan langsung berjalan setelah kamu menekan tombol mulai.';
     $('#sessionLockTitle').textContent = 'Sesi belum dimulai';
@@ -487,11 +462,6 @@ function updateOpeningGateUI() {
   }
 }
 function updateTimer() {
-  if (!isSessionAvailable()) {
-    updateOpeningGateUI();
-    renderPenalty();
-    return;
-  }
   updateOpeningGateUI();
   const seconds = remainingSeconds();
   $('#timerDisplay').textContent = formatClock(seconds);
@@ -543,11 +513,6 @@ function finishSession(notify=true, reason='Waktu pengerjaan habis. Semua tantan
   autoSubmitTimedOutTask();
 }
 function startSession() {
-  if (!isSessionAvailable()) {
-    updateTimer();
-    toast('Tantangan baru dapat dimulai pada ' + SESSION_OPENS_AT_LABEL + '.', 'bad');
-    return false;
-  }
   if (sessionStarted && !sessionFinished) return false;
   localStorage.setItem(PENALTY_KEY, '0');
   localStorage.setItem(VIOLATION_COUNT_KEY, '0');
@@ -615,11 +580,6 @@ function activateStudent(name) {
 }
 function submitStartSession(event) {
   event.preventDefault();
-  if (!isSessionAvailable()) {
-    updateTimer();
-    toast('Mission Labs baru dibuka pada ' + SESSION_OPENS_AT_LABEL + '.', 'bad');
-    return;
-  }
   const name=$('#startStudentName').value.trim();
   if(!name) {
     $('#startSessionError').hidden=false;
@@ -643,10 +603,9 @@ function submitStartSession(event) {
 }
 
 function updateSessionLock() {
-  const preOpen = !isSessionAvailable();
   const preStart = !sessionStarted && !sessionFinished;
   const finished = sessionFinished;
-  const locked = preOpen || preStart || finished;
+  const locked = preStart || finished;
   editor.dispatch({effects:editorCompartment.reconfigure(EditorView.editable.of(!locked))});
   ['runBtn','checkTestsBtn','submitBtn','resetCodeBtn','stdinInput','studentName'].forEach(id => {
     const el = document.getElementById(id);
@@ -654,13 +613,11 @@ function updateSessionLock() {
   });
   document.querySelectorAll('.challenge-item').forEach(el => el.disabled = locked);
   $('#sessionLockOverlay').classList.toggle('hidden', !locked);
-  $('#sessionLockTitle').textContent = finished ? 'Waktu pengerjaan habis' : preOpen ? 'Tantangan belum dibuka' : 'Sesi belum dimulai';
+  $('#sessionLockTitle').textContent = finished ? 'Waktu pengerjaan habis' : 'Sesi belum dimulai';
   $('#sessionLockMessage').textContent = finished
     ? 'Waktu pengerjaan telah habis. Editor, input, pengujian, dan pengiriman dikunci.'
-    : preOpen
-      ? 'Editor dan tantangan akan terbuka pada ' + SESSION_OPENS_AT_LABEL + '.'
-      : 'Isi nama lengkap pada layar pembuka untuk memulai sesi pengerjaan.';
-  $('#editorStatus').textContent = finished ? 'Sesi berakhir · Editor terkunci' : locked ? (preOpen ? 'Terkunci · Belum waktu buka' : 'Terkunci · Mulai sesi untuk coding') : 'Draft tersimpan';
+    : 'Isi nama lengkap pada layar pembuka untuk memulai sesi pengerjaan.';
+  $('#editorStatus').textContent = finished ? 'Sesi berakhir · Editor terkunci' : locked ? 'Terkunci · Mulai sesi untuk coding' : 'Draft tersimpan';
   $('#editorHost').classList.toggle('session-locked', locked);
   updateTimer();
 }
@@ -966,7 +923,7 @@ async function evaluateTaskSource(projectFiles,task) {
 }
 async function execute(mode) {
   if (sessionStarted && remainingSeconds() <= 0) updateTimer();
-  if (!isSessionAvailable() || !sessionStarted || sessionFinished || compileBusy) { toast('Sesi belum aktif, waktu telah habis, atau proses masih berjalan.','bad'); return; }
+  if (!sessionStarted || sessionFinished || compileBusy) { toast('Sesi belum aktif, waktu telah habis, atau proses masih berjalan.','bad'); return; }
   const task = tasks[currentTask];
   const projectFiles = getProjectFilesSnapshot(task);
   const source = projectFiles['main.cpp'] || '';
@@ -1447,7 +1404,7 @@ function jsonpRequest(parameters) {
 async function sendSubmission(payload) { const encoded=toBase64Url(JSON.stringify(payload));const chunks=encoded.match(/.{1,650}/g)||[''];const session=(crypto.randomUUID?crypto.randomUUID():`${Date.now()}_${Math.random().toString(36).slice(2)}`).replace(/-/g,'');let result;for(let i=0;i<chunks.length;i++)result=await jsonpRequest({action:'chunk',session,index:i,total:chunks.length,data:chunks[i]});if(!result?.complete)throw new Error('Submission belum diterima lengkap.');return result; }
 async function submitMission() {
   if (sessionStarted && remainingSeconds() <= 0) updateTimer();
-  if(!isSessionAvailable()||!sessionStarted||sessionFinished){toast('Sesi latihan belum dibuka, belum aktif, atau sudah berakhir.','bad');return;}
+  if(!sessionStarted||sessionFinished){toast('Sesi latihan belum aktif atau sudah berakhir.','bad');return;}
   const name=$('#studentName').value.trim();if(!name){toast('Isi nama lengkap siswa terlebih dahulu.','bad');$('#studentName').focus();return;}if(!lastSubmission||lastSubmission.code!==getProjectCodeSnapshot()||lastSubmission.task!==tasks[currentTask].title){toast('Jalankan Check Tests kembali sebelum submit.','bad');return;}
   if(!APPS_SCRIPT_URL||APPS_SCRIPT_URL.includes('PASTE_APPS_SCRIPT')){toast('URL Apps Script belum diatur pada config.js.','bad');return;}
   const button=$('#submitBtn');button.disabled=true;button.innerHTML='<span class="button-spinner" aria-hidden="true"></span><span>Mengirim...</span>';
