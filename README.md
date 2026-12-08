@@ -28,12 +28,13 @@ Setiap tantangan memiliki petunjuk yang menjelaskan:
 
 Setiap tantangan memiliki tiga test case: satu publik dan dua tersembunyi. Sistem memeriksa nilai yang muncul setelah label output yang ditentukan. Penulisan label harus sama persis dengan instruksi. Rubrik penilaian juga tersedia pada tab **Penilaian**, sedangkan materi terkait ada pada tab **Materi**.
 
-## Mode pengembangan dan durasi
+## Status akses dan aturan pengerjaan
 
-- Aplikasi dapat dibuka dan dikerjakan kapan saja selama tahap pengembangan/testing.
-- Siswa memulai sesi dengan menekan **Mulai Sesi**; timer **120 menit** berjalan sejak tombol ditekan.
-- Editor dan tantangan terkunci kembali setelah waktu sesi habis.
-- Backend Apps Script tidak menerapkan pembatasan tanggal/jam pembukaan.
+- Website saat ini **dikunci sementara oleh pengajar**. Siswa belum dapat memulai sesi, menjalankan kode, menguji, atau mengirim jawaban.
+- Durasi sesi tetap **120 menit** setelah website dibuka kembali.
+- Anti-cheating aktif: copy, cut, paste, drag-and-drop, pindah tab, klik kanan pada area soal, dan shortcut sistem dibatasi.
+- Setiap pelanggaran yang terdeteksi mengurangi waktu **5 menit**.
+- Untuk membuka kembali website, ubah `siteLocked` menjadi `false` pada `js/rules.config.js`, ubah pengunci server di `Code.gs`, lalu deploy ulang GitHub Pages dan Apps Script.
 
 ## Alur siswa
 
@@ -47,10 +48,10 @@ Setiap tantangan memiliki tiga test case: satu publik dan dua tersembunyi. Siste
 ## Timer dan mode latihan bebas
 
 - Durasi setiap sesi: **120 menit**.
-- Anti-cheating dinonaktifkan sementara untuk pengujian manual.
-- Copy, cut, paste, dan drag-and-drop diizinkan.
-- Menu konteks / klik kanan dan shortcut sistem diizinkan.
-- Berpindah tab atau meninggalkan halaman tidak mengurangi waktu.
+- Anti-cheating aktif kembali.
+- Copy, cut, paste, dan drag-and-drop dibatasi selama sesi.
+- Menu konteks pada area soal dan shortcut sistem dibatasi.
+- Berpindah tab atau meninggalkan halaman mengurangi waktu 5 menit.
 - Timer, penguncian sesi saat waktu habis, compiler, dan pengiriman otomatis tetap aktif.
 
 
