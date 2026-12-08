@@ -199,9 +199,8 @@ function saveSubmission_(payload) {
   if (name.length > 120) throw new Error('Nama terlalu panjang.');
   if (code.length > 45000) throw new Error('Kode C++ melebihi batas 45.000 karakter.');
   const allowedTasks = [
-    'Smart Canteen', 'Smart Parking Gate', 'Rekap Nilai Akademik', 'ATM Simulator',
-    'Smart Courier', 'Theme Park Ticketing', 'Robot Tournament Scoring',
-    'Warehouse Stock Control', 'Internet Plan Billing', 'Festival Ticketing System'
+    'Toko Alat Tulis', 'Tagihan Listrik Rumah', 'Pengiriman Paket',
+    'Analisis Nilai Satu Kelas', 'Sistem Kasir Multi-Pelanggan'
   ];
   if (allowedTasks.indexOf(task) === -1) throw new Error('Nama tugas tidak valid.');
 
