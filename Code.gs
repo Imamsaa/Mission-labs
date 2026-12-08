@@ -107,7 +107,7 @@ function doGet(e) {
     if (params.action === 'chunk') {
       result = receiveChunk_(params);
     } else if (params.action === 'ping') {
-      result = { ok: true, schemaVersion: 2, message: 'C++ Mission Lab endpoint aktif.' };
+      result = pingBackend_();
     } else {
       throw new Error('Action tidak dikenali.');
     }
@@ -116,6 +116,27 @@ function doGet(e) {
   }
 
   return jsonpResponse_(result, callback);
+}
+
+function pingBackend_() {
+  const spreadsheetId = PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID');
+  if (!spreadsheetId) {
+    throw new Error('Spreadsheet belum dikonfigurasi. Buka Apps Script dari Spreadsheet tujuan, lalu jalankan setup() satu kali.');
+  }
+
+  const spreadsheet = SpreadsheetApp.openById(spreadsheetId);
+  const sheet = spreadsheet.getSheetByName(SHEET_NAME);
+  if (!sheet) {
+    throw new Error('Sheet "' + SHEET_NAME + '" belum tersedia. Jalankan setup() dari Apps Script.');
+  }
+
+  return {
+    ok: true,
+    schemaVersion: 3,
+    message: 'C++ Mission Lab backend siap.',
+    spreadsheetConfigured: true,
+    sheetReady: true
+  };
 }
 
 function jsonpResponse_(result, callback) {
