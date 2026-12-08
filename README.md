@@ -28,6 +28,7 @@ Setiap tantangan memiliki tiga test case: satu publik dan dua tersembunyi. Siste
 - Tantangan mulai dibuka pada **Rabu, 9 Desember 2026 pukul 09.00 WIB (Asia/Jakarta, UTC+7)**.
 - Sebelum waktu tersebut, editor dan tombol mulai sesi tetap terkunci.
 - Setiap peserta mendapatkan waktu **120 menit** sejak menekan Mulai Sesi.
+- Sesi tidak dapat diulang melalui kontrol pada aplikasi siswa.
 - Backend Apps Script juga menolak submission yang masuk sebelum jadwal pembukaan.
 
 ## Alur siswa
@@ -37,8 +38,7 @@ Setiap tantangan memiliki tiga test case: satu publik dan dua tersembunyi. Siste
 3. Tantangan dapat dipilih dan dikerjakan dalam urutan apa pun.
 4. **Run Code** menjalankan program dengan input siswa. **Check Tests** menjalankan tiga input pengujian otomatis.
 5. Setelah pengujian, siswa dapat mengirim hasil melalui **Submit Mission**.
-6. **Reset Sesi** memulai jatah 120 menit baru. Draft kode dan progres tantangan tetap tersimpan.
-7. **Ganti Peserta** mengakhiri sesi peserta saat ini dan memulai sesi dengan nama berbeda.
+6. Setelah menekan **Mulai Sesi**, timer berjalan selama 120 menit. Tidak tersedia tombol untuk mereset sesi atau mengganti peserta.
 
 ## Timer dan mode latihan bebas
 
