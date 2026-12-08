@@ -1242,8 +1242,11 @@ let activityBackendCheck = null;
 async function ensureActivityBackendVersion() {
   if (!activityBackendCheck) {
     activityBackendCheck = jsonpRequest({action:'ping'}).then(response => {
-      if (Number(response.schemaVersion) !== 2) {
-        throw new Error('Google Apps Script masih versi lama. Perbarui Code.gs dan deploy versi baru terlebih dahulu.');
+      if (Number(response.schemaVersion) !== 3) {
+        throw new Error('Google Apps Script masih versi lama (schema ' + String(response.schemaVersion || 'tidak diketahui') + '). Salin Code.gs terbaru dari GitHub, jalankan setup(), lalu deploy sebagai New version.');
+      }
+      if (response.spreadsheetConfigured !== true || response.sheetReady !== true) {
+        throw new Error(response.message || 'Spreadsheet tujuan belum dikonfigurasi. Jalankan setup() pada Apps Script.');
       }
       return response;
     }).catch(error => {
@@ -1326,6 +1329,7 @@ async function processAutoSubmission(snapshot) {
     }
     persistSubmissionResult(task, projectFiles, result, snapshot.name);
   }
+  await ensureActivityBackendVersion();
   await sendSubmission(buildSubmissionPayload(snapshot,result));
   markSubmissionSent(snapshot);removePendingSubmission(snapshot);
   progress.scores=progress.scores||{};progress.scores[task.id]=result.score;
@@ -1375,9 +1379,43 @@ function resetSession() {
 
 function toBase64Url(text) { const bytes=new TextEncoder().encode(text);let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/g,''); }
 function jsonpRequest(parameters) {
-  return new Promise((resolve,reject)=>{const callback=`__cppMission_${Date.now()}_${Math.random().toString(36).slice(2)}`;const script=document.createElement('script');const url=new URL(APPS_SCRIPT_URL);Object.entries(parameters).forEach(([k,v])=>url.searchParams.set(k,String(v)));url.searchParams.set('callback',callback);
-    const timeout=setTimeout(()=>{cleanup();reject(new Error('Pengiriman timeout. Periksa koneksi atau deployment Apps Script.'));},30000);function cleanup(){clearTimeout(timeout);delete window[callback];script.remove();}
-    window[callback]=result=>{cleanup();if(result?.ok)resolve(result);else reject(new Error(result?.message||'Apps Script menolak submission.'));};script.onerror=()=>{cleanup();reject(new Error('Permintaan ke Google Apps Script diblokir browser atau gagal dimuat. Jika Console menampilkan NotSameOriginAfterDefaultedToSameOriginByCoep, muat ulang halaman setelah pembaruan kebijakan COEP.'));};script.src=url.toString();document.head.append(script);});
+  return new Promise((resolve,reject)=>{
+    const callback=`__cppMission_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+    const script=document.createElement('script');
+    const url=new URL(APPS_SCRIPT_URL);
+    Object.entries(parameters).forEach(([k,v])=>url.searchParams.set(k,String(v)));
+    url.searchParams.set('callback',callback);
+    let callbackReceived=false;
+    const timeout=setTimeout(()=>{
+      cleanup();
+      reject(new Error('Apps Script tidak merespons dalam 30 detik. Periksa akses Web App, URL /exec, dan deployment.'));
+    },30000);
+    function cleanup(){
+      clearTimeout(timeout);
+      delete window[callback];
+      script.remove();
+    }
+    window[callback]=result=>{
+      callbackReceived=true;
+      cleanup();
+      if(result?.ok) resolve(result);
+      else reject(new Error(result?.message||'Apps Script menolak submission.'));
+    };
+    script.onload=()=>{
+      if(callbackReceived) return;
+      setTimeout(()=>{
+        if(callbackReceived) return;
+        cleanup();
+        reject(new Error('Apps Script merespons tanpa JSONP callback. Pastikan deployment dapat diakses oleh siapa saja dan URL berakhiran /exec, bukan /dev.'));
+      },0);
+    };
+    script.onerror=()=>{
+      cleanup();
+      reject(new Error('Script Apps Script gagal dimuat. Periksa izin Web App (Anyone), URL deployment, dan kemungkinan blokir COEP di Console browser.'));
+    };
+    script.src=url.toString();
+    document.head.append(script);
+  });
 }
 async function sendSubmission(payload) { const encoded=toBase64Url(JSON.stringify(payload));const chunks=encoded.match(/.{1,650}/g)||[''];const session=(crypto.randomUUID?crypto.randomUUID():`${Date.now()}_${Math.random().toString(36).slice(2)}`).replace(/-/g,'');let result;for(let i=0;i<chunks.length;i++)result=await jsonpRequest({action:'chunk',session,index:i,total:chunks.length,data:chunks[i]});if(!result?.complete)throw new Error('Submission belum diterima lengkap.');return result; }
 async function submitMission() {
@@ -1389,6 +1427,7 @@ async function submitMission() {
   try{
     const snapshot=captureSubmissionSnapshot('MANUAL');
     snapshot.name=name;snapshot.task=lastSubmission.task;snapshot.code=lastSubmission.code;
+    await ensureActivityBackendVersion();
     const result=await sendSubmission(buildSubmissionPayload(snapshot,lastSubmission));
     markSubmissionSent(snapshot);
     progress.scores=progress.scores||{};progress.scores[tasks[currentTask].id]=lastSubmission.score;if(lastSubmission.score===100){progress.solved=Array.from(new Set([...(progress.solved||[]),tasks[currentTask].id]));}saveProgress();button.innerHTML=`${icon('checkCircle',14)}<span>Terkirim</span>`;toast(`Tugas berhasil dikirim. Nilai: ${result.score??lastSubmission.score}/100.`);
