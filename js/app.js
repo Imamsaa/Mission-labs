@@ -249,22 +249,97 @@ function projectDraftKey(taskId,fileName) {
 function getTaskFiles(task=tasks[currentTask]) {
   return Array.isArray(task?.projectFiles)?task.projectFiles:[];
 }
+const TASK_ONE_EXAMPLE_SOLUTION = `#include <iostream>
+using namespace std;
+
+int main() {
+    int kodeBarang, jumlah, member, metodeBayar;
+    int hargaSatuan = 0;
+
+    // 1. Membaca empat data dari pengguna.
+    cin >> kodeBarang;
+    cin >> jumlah;
+    cin >> member;
+    cin >> metodeBayar;
+
+    // 2. Menentukan harga satuan menggunakan switch-case.
+    switch (kodeBarang) {
+        case 1:
+            hargaSatuan = 6000;
+            break;
+        case 2:
+            hargaSatuan = 2500;
+            break;
+        case 3:
+            hargaSatuan = 8000;
+            break;
+        case 4:
+            hargaSatuan = 3000;
+            break;
+    }
+
+    // 3. Menghitung subtotal.
+    int subtotal = hargaSatuan * jumlah;
+
+    // 4. Menghitung diskon khusus member.
+    int diskon = 0;
+
+    if (member == 1) {
+        if (subtotal >= 50000) {
+            diskon = subtotal * 10 / 100;
+        } else if (subtotal >= 25000) {
+            diskon = subtotal * 5 / 100;
+        }
+    }
+
+    // 5. Menghitung biaya admin setelah diskon.
+    int setelahDiskon = subtotal - diskon;
+    int biayaAdmin = 0;
+
+    if (metodeBayar == 2) {
+        biayaAdmin = setelahDiskon * 1 / 100;
+    }
+
+    // 6. Menghitung total pembayaran.
+    int totalBayar = setelahDiskon + biayaAdmin;
+
+    // 7. Menampilkan hasil dengan label yang diminta.
+    cout << "Harga Satuan: " << hargaSatuan << endl;
+    cout << "Subtotal: " << subtotal << endl;
+    cout << "Diskon: " << diskon << endl;
+    cout << "Biaya Admin: " << biayaAdmin << endl;
+    cout << "Total Bayar: " << totalBayar << endl;
+
+    return 0;
+}`;
+
 function getFileStarter(task,fileName) {
-  if(fileName==='main.cpp')return task?.mainStarterCode||starterCode;
+  if(fileName==='main.cpp') {
+    if(task?.id==='easy-alat-tulis-v2')return TASK_ONE_EXAMPLE_SOLUTION;
+    return task?.mainStarterCode||starterCode;
+  }
   return getTaskFiles(task).find(file=>file.name===fileName)?.starterCode||'';
 }
 function getStoredFileDraft(task,fileName) {
+  const isExampleTask=task?.id==='easy-alat-tulis-v2' && fileName==='main.cpp';
+  const exampleStarter=getFileStarter(task,fileName);
   try {
     const value=localStorage.getItem(projectDraftKey(task.id,fileName));
-    if(value!==null)return value;
+    if(value!==null) {
+      if(isExampleTask && (!value.trim() || value===starterCode))return exampleStarter;
+      return value;
+    }
   } catch(error) {
     console.warn('Project file draft lookup failed:',error);
   }
   if(fileName==='main.cpp') {
     const legacy=getStoredDraft(task.id);
-    if(legacy!==null)return legacy;
+    if(legacy!==null) {
+      if(isExampleTask && (!legacy.trim() || legacy===starterCode))return exampleStarter;
+      return legacy;
+    }
   }
-  return getFileStarter(task,fileName);
+  return exampleStarter;
 }
 function getProjectFilesSnapshot(task=tasks[currentTask]) {
   const files={'main.cpp':task.id===activeDraftTaskId&&activeEditorFile==='main.cpp'&&editor?getCode():getStoredFileDraft(task,'main.cpp')};
