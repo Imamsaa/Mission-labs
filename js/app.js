@@ -182,13 +182,6 @@ let currentTask = 0, activeDraftTaskId = null, activeEditorFile = 'main.cpp', su
 let compileWorker = null, runtimeWorker = null, cancelActive = null;
 let sessionStarted = Boolean(Number(localStorage.getItem(START_KEY)));
 let sessionFinished = localStorage.getItem(FINISHED_KEY) === '1';
-// A site-wide lock closes any active timer without clearing student drafts or progress.
-if (SITE_LOCKED) {
-  sessionStarted = false;
-  sessionFinished = false;
-  localStorage.removeItem(START_KEY);
-  localStorage.setItem(FINISHED_KEY, '0');
-}
 // Migrate an older paused session once, then discard its break-mode state.
 try {
   const legacyBreak = JSON.parse(localStorage.getItem('cppMissionLab_breakState_v3') || 'null');
@@ -199,6 +192,13 @@ try {
   }
 } catch (error) { console.warn('Legacy session migration skipped:', error); }
 localStorage.removeItem('cppMissionLab_breakState_v3');
+// A site-wide lock closes any active timer without clearing student drafts or progress.
+if (SITE_LOCKED) {
+  sessionStarted = false;
+  sessionFinished = false;
+  localStorage.removeItem(START_KEY);
+  localStorage.setItem(FINISHED_KEY, '0');
+}
 let lastSubmission = null, compiledSource = '', compiledModule = null;
 let autoSubmissionInFlight = false;
 let progress = loadStudentProgress();
