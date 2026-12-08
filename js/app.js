@@ -178,7 +178,6 @@ const tasks = [{"id":"easy-alat-tulis-v2","title":"Toko Alat Tulis","subtitle":"
 
 configureStudentStorage(localStorage.getItem(NAME_KEY) || '');
 migrateLegacyStudentStorage();
-let changingParticipant = false;
 
 let currentTask = 0, activeDraftTaskId = null, activeEditorFile = 'main.cpp', suppressEditorChange = false, editor, editorCompartment, timerInterval = null, compileBusy = false;
 let compileWorker = null, runtimeWorker = null, cancelActive = null;
@@ -478,11 +477,9 @@ function updateOpeningGateUI() {
 
   if (startButton) startButton.disabled = false;
   if (!sessionStarted && !sessionFinished) {
-    if (startLabel) startLabel.textContent = changingParticipant ? 'Mulai Sesi Baru' : 'Mulai Sesi';
-    $('#startSessionTitle').textContent = changingParticipant ? 'Siapa peserta berikutnya?' : 'Siap memulai tantangan?';
-    $('#startSessionDescription').textContent = changingParticipant
-      ? 'Masukkan nama peserta berikutnya. Draft, progres, dan input setiap peserta disimpan terpisah.'
-      : 'Masukkan nama lengkap sebelum memulai latihan. Timer ' + SESSION_MINUTES + ' menit akan langsung berjalan setelah kamu menekan tombol mulai.';
+    if (startLabel) startLabel.textContent = 'Mulai Sesi';
+    $('#startSessionTitle').textContent = 'Siap memulai tantangan?';
+    $('#startSessionDescription').textContent = 'Masukkan nama lengkap sebelum memulai latihan. Timer ' + SESSION_MINUTES + ' menit akan langsung berjalan setelah kamu menekan tombol mulai.';
     $('#sessionLockTitle').textContent = 'Sesi belum dimulai';
     $('#sessionLockMessage').textContent = 'Isi nama lengkap pada layar pembuka untuk memulai sesi pengerjaan.';
     $('#timerDisplay').textContent = formatClock(SESSION_SECONDS);
@@ -567,18 +564,16 @@ function startSession() {
   if (!timerInterval) timerInterval = setInterval(updateTimer, 1000);
   return true;
 }
-function openStartSessionModal(forceNewParticipant=false) {
+function openStartSessionModal() {
   const modal=$('#startSessionModal');
   if(!modal) return;
   const savedName=localStorage.getItem(NAME_KEY)||'';
-  $('#startStudentName').value=forceNewParticipant?'':savedName;
-  $('#startSessionTitle').textContent=forceNewParticipant?'Siapa peserta berikutnya?':'Siap memulai tantangan?';
-  $('#startSessionDescription').textContent=forceNewParticipant
-    ? 'Masukkan nama peserta berikutnya. Draft, progres, dan input setiap peserta disimpan terpisah.'
-    : 'Masukkan nama lengkap sebelum memulai latihan. Timer ' + SESSION_MINUTES + ' menit akan langsung berjalan setelah kamu menekan tombol mulai.';
-  $('#startSessionSubmitLabel').textContent=forceNewParticipant?'Mulai Sesi Baru':'Mulai Sesi';
+  $('#startStudentName').value=savedName;
+  $('#startSessionTitle').textContent='Siap memulai tantangan?';
+  $('#startSessionDescription').textContent='Masukkan nama lengkap sebelum memulai latihan. Timer ' + SESSION_MINUTES + ' menit akan langsung berjalan setelah kamu menekan tombol mulai.';
+  $('#startSessionSubmitLabel').textContent='Mulai Sesi';
   const needsName=!savedName.trim();
-  if(!forceNewParticipant && sessionStarted && !needsName) {
+  if(sessionStarted && !needsName) {
     modal.classList.add('hidden');
     modal.setAttribute('aria-hidden','true');
     return;
@@ -618,22 +613,6 @@ function activateStudent(name) {
   renderProgress();
   renderTask(currentTask);
 }
-function changeParticipant() {
-  if(compileBusy || autoSubmissionInFlight || activityFlushInFlight) {
-    toast('Selesaikan proses kompilasi atau pengiriman yang sedang berjalan sebelum mengganti peserta.','bad');
-    return;
-  }
-  if(!confirm('Ganti peserta sekarang? Sesi saat ini akan dihentikan tanpa submit otomatis. Kode dan progres tetap tersimpan atas nama peserta masing-masing.')) return;
-  if(activeDraftTaskId) saveDraft();
-  if(sessionStarted && !sessionFinished) localStorage.setItem(FINISHED_KEY,'1');
-  if(timerInterval) { clearInterval(timerInterval); timerInterval=null; }
-  sessionStarted=false;
-  sessionFinished=false;
-  lastSubmission=null;
-  changingParticipant=true;
-  updateSessionLock();
-  openStartSessionModal(true);
-}
 function submitStartSession(event) {
   event.preventDefault();
   if (!isSessionAvailable()) {
@@ -651,12 +630,11 @@ function submitStartSession(event) {
   $('#startSessionError').hidden=true;
   $('#startStudentName').removeAttribute('aria-invalid');
   const nextScope=getStudentStorageScope(name);
-  if(changingParticipant || nextScope!==activeStudentScope) activateStudent(name);
+  if(nextScope!==activeStudentScope) activateStudent(name);
   else {
     localStorage.setItem(NAME_KEY,name);
     $('#studentName').value=name;
   }
-  changingParticipant=false;
   $('#startSessionModal').classList.add('hidden');
   $('#startSessionModal').setAttribute('aria-hidden','true');
   document.body.classList.remove('modal-open');
@@ -684,10 +662,6 @@ function updateSessionLock() {
       : 'Isi nama lengkap pada layar pembuka untuk memulai sesi pengerjaan.';
   $('#editorStatus').textContent = finished ? 'Sesi berakhir · Editor terkunci' : locked ? (preOpen ? 'Terkunci · Belum waktu buka' : 'Terkunci · Mulai sesi untuk coding') : 'Draft tersimpan';
   $('#editorHost').classList.toggle('session-locked', locked);
-  const resetSessionButton = $('#resetSessionBtn');
-  if (resetSessionButton) resetSessionButton.hidden = !sessionStarted && !sessionFinished;
-  const changeStudentButton = $('#changeStudentBtn');
-  if (changeStudentButton) changeStudentButton.hidden = !sessionStarted && !sessionFinished;
   updateTimer();
 }
 function showOutput(text,kind='') {
@@ -1430,20 +1404,6 @@ async function retryPendingAutoSubmission() {
     autoSubmissionInFlight = false;
   }
 }
-function resetSession() {
-  if (!isSessionAvailable()) { updateTimer(); toast('Sesi baru dapat dimulai pada ' + SESSION_OPENS_AT_LABEL + '.', 'bad'); return; }
-  if(compileBusy||autoSubmissionInFlight){toast('Tunggu proses yang sedang berjalan sebelum mereset sesi.','bad');return;}
-  if(!confirm('Mulai sesi latihan baru dengan waktu ' + SESSION_MINUTES + ' menit? Penalti dan catatan pelanggaran sesi ini akan direset. Draft kode dan progres misi tetap disimpan.'))return;
-  sessionStarted=true;sessionFinished=false;
-  localStorage.setItem(FINISHED_KEY,'0');localStorage.setItem(START_KEY,String(Date.now()));
-  localStorage.setItem(PENALTY_KEY,'0');localStorage.setItem(VIOLATION_COUNT_KEY,'0');localStorage.setItem(VIOLATION_LOG_KEY,'[]');
-  lastSubmission=null;$('#scorePreview').textContent='Jalankan Check Tests sebelum submit.';$('#submitBtn').disabled=true;
-  $('#startSessionModal').classList.add('hidden');$('#startSessionModal').setAttribute('aria-hidden','true');
-  document.body.classList.remove('modal-open');renderPenalty();updateSessionLock();
-  if(!timerInterval)timerInterval=setInterval(updateTimer,1000);
-  toast('Sesi baru dimulai. Timer ' + SESSION_MINUTES + ' menit berjalan; draft kode tersimpan.');
-}
-
 function toBase64Url(text) { const bytes=new TextEncoder().encode(text);let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/g,''); }
 function jsonpRequest(parameters) {
   return new Promise((resolve,reject)=>{
@@ -1690,8 +1650,6 @@ function bindEvents(){
     const button = event.target.closest('.challenge-item');
     if (button && !button.disabled) renderTask(Number(button.dataset.task));
   });
-  $('#resetSessionBtn').addEventListener('click', resetSession);
-  $('#changeStudentBtn').addEventListener('click', changeParticipant);
   document.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b===button));['description','rubric','materials'].forEach(t=>$(`#${t}Tab`).classList.toggle('hidden',t!==button.dataset.tab));}));
   document.querySelectorAll('[data-console-tab]').forEach(button=>button.addEventListener('click',()=>showConsole(button.dataset.consoleTab)));
   $('#runBtn').addEventListener('click',()=>execute('run'));$('#checkTestsBtn').addEventListener('click',()=>execute('submit'));$('#submitBtn').addEventListener('click',submitMission);
