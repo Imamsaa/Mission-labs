@@ -13,6 +13,8 @@ const RULES = Object.freeze({
   penaltyMinutes: 5,
   ...(window.MISSION_RULES || {})
 });
+const SITE_LOCKED = Boolean(RULES.siteLocked);
+const SITE_LOCK_MESSAGE = String(RULES.siteLockMessage || 'Mission Labs sedang dikunci sementara oleh pengajar.');
 document.documentElement.classList.toggle('clipboard-protection-enabled', Boolean(RULES.restrictClipboard));
 const ICON_PATHS = Object.freeze({
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -180,6 +182,13 @@ let currentTask = 0, activeDraftTaskId = null, activeEditorFile = 'main.cpp', su
 let compileWorker = null, runtimeWorker = null, cancelActive = null;
 let sessionStarted = Boolean(Number(localStorage.getItem(START_KEY)));
 let sessionFinished = localStorage.getItem(FINISHED_KEY) === '1';
+// A site-wide lock closes any active timer without clearing student drafts or progress.
+if (SITE_LOCKED) {
+  sessionStarted = false;
+  sessionFinished = false;
+  localStorage.removeItem(START_KEY);
+  localStorage.setItem(FINISHED_KEY, '0');
+}
 // Migrate an older paused session once, then discard its break-mode state.
 try {
   const legacyBreak = JSON.parse(localStorage.getItem('cppMissionLab_breakState_v3') || 'null');
@@ -522,7 +531,28 @@ function updateOpeningGateUI() {
   const timerLabel = document.querySelector('.timer-label');
   const startButton = $('#startSessionSubmit');
   const startLabel = $('#startSessionSubmitLabel');
+  const nameInput = $('#startStudentName');
+  const nameLabel = document.querySelector('label[for="startStudentName"]');
+  const note = document.querySelector('.start-session-note span');
 
+  if (SITE_LOCKED) {
+    if (timerLabel) timerLabel.textContent = 'AKSES DITUTUP';
+    $('#timerDisplay').textContent = 'LOCKED';
+    $('#timerDisplay').style.color = '';
+    if (startButton) startButton.disabled = true;
+    if (startLabel) startLabel.textContent = 'Akses Ditutup';
+    if (nameInput) nameInput.disabled = true;
+    if (nameLabel) nameLabel.hidden = true;
+    if (note) note.textContent = 'Akses sementara dikunci oleh pengajar';
+    $('#startSessionTitle').textContent = 'Mission Labs sedang dikunci';
+    $('#startSessionDescription').textContent = SITE_LOCK_MESSAGE;
+    $('#sessionLockTitle').textContent = 'Akses ditutup oleh pengajar';
+    $('#sessionLockMessage').textContent = SITE_LOCK_MESSAGE;
+    return;
+  }
+
+  if (nameInput) nameInput.disabled = false;
+  if (nameLabel) nameLabel.hidden = false;
   if (timerLabel) timerLabel.textContent = 'SISA WAKTU';
   if (startButton) startButton.disabled = false;
   if (startLabel) startLabel.textContent = 'Mulai Sesi';
@@ -538,6 +568,10 @@ function updateOpeningGateUI() {
 }
 function updateTimer() {
   updateOpeningGateUI();
+  if (SITE_LOCKED) {
+    renderPenalty();
+    return;
+  }
   const seconds = remainingSeconds();
   $('#timerDisplay').textContent = formatClock(seconds);
   $('#timerDisplay').style.color = seconds === 0 ? '#ff8997' : '';
@@ -588,6 +622,10 @@ function finishSession(notify=true, reason='Waktu pengerjaan habis. Semua tantan
   autoSubmitTimedOutTask();
 }
 function startSession() {
+  if (SITE_LOCKED) {
+    toast(SITE_LOCK_MESSAGE, 'bad');
+    return false;
+  }
   if (sessionStarted && !sessionFinished) return false;
   localStorage.setItem(PENALTY_KEY, '0');
   localStorage.setItem(VIOLATION_COUNT_KEY, '0');
@@ -624,7 +662,7 @@ function openStartSessionModal() {
   modal.setAttribute('aria-hidden','false');
   document.body.classList.add('modal-open');
   updateOpeningGateUI();
-  $('#startStudentName').focus();
+  if (!SITE_LOCKED) $('#startStudentName').focus();
 }
 function activateStudent(name) {
   const previousName=localStorage.getItem(NAME_KEY)||'';
@@ -655,6 +693,10 @@ function activateStudent(name) {
 }
 function submitStartSession(event) {
   event.preventDefault();
+  if (SITE_LOCKED) {
+    toast(SITE_LOCK_MESSAGE, 'bad');
+    return;
+  }
   const name=$('#startStudentName').value.trim();
   if(!name) {
     $('#startSessionError').hidden=false;
@@ -680,7 +722,7 @@ function submitStartSession(event) {
 function updateSessionLock() {
   const preStart = !sessionStarted && !sessionFinished;
   const finished = sessionFinished;
-  const locked = preStart || finished;
+  const locked = SITE_LOCKED || preStart || finished;
   editor.dispatch({effects:editorCompartment.reconfigure(EditorView.editable.of(!locked))});
   ['runBtn','checkTestsBtn','submitBtn','resetCodeBtn','stdinInput','studentName'].forEach(id => {
     const el = document.getElementById(id);
@@ -688,11 +730,13 @@ function updateSessionLock() {
   });
   document.querySelectorAll('.challenge-item').forEach(el => el.disabled = locked);
   $('#sessionLockOverlay').classList.toggle('hidden', !locked);
-  $('#sessionLockTitle').textContent = finished ? 'Waktu pengerjaan habis' : 'Sesi belum dimulai';
-  $('#sessionLockMessage').textContent = finished
-    ? 'Waktu pengerjaan telah habis. Editor, input, pengujian, dan pengiriman dikunci.'
-    : 'Isi nama lengkap pada layar pembuka untuk memulai sesi pengerjaan.';
-  $('#editorStatus').textContent = finished ? 'Sesi berakhir · Editor terkunci' : locked ? 'Terkunci · Mulai sesi untuk coding' : 'Draft tersimpan';
+  $('#sessionLockTitle').textContent = SITE_LOCKED ? 'Akses ditutup oleh pengajar' : finished ? 'Waktu pengerjaan habis' : 'Sesi belum dimulai';
+  $('#sessionLockMessage').textContent = SITE_LOCKED
+    ? SITE_LOCK_MESSAGE
+    : finished
+      ? 'Waktu pengerjaan telah habis. Editor, input, pengujian, dan pengiriman dikunci.'
+      : 'Isi nama lengkap pada layar pembuka untuk memulai sesi pengerjaan.';
+  $('#editorStatus').textContent = SITE_LOCKED ? 'Akses ditutup oleh pengajar' : finished ? 'Sesi berakhir · Editor terkunci' : locked ? 'Terkunci · Mulai sesi untuk coding' : 'Draft tersimpan';
   $('#editorHost').classList.toggle('session-locked', locked);
   updateTimer();
 }
@@ -997,6 +1041,7 @@ async function evaluateTaskSource(projectFiles,task) {
   return {task:task.title,code:serializeProjectFiles(files),files,rows,passed,total,score:total?Math.round(passed/total*100):0};
 }
 async function execute(mode) {
+  if (SITE_LOCKED) { toast(SITE_LOCK_MESSAGE, 'bad'); return; }
   if (sessionStarted && remainingSeconds() <= 0) updateTimer();
   if (!sessionStarted || sessionFinished || compileBusy) { toast('Sesi belum aktif, waktu telah habis, atau proses masih berjalan.','bad'); return; }
   const task = tasks[currentTask];
@@ -1478,6 +1523,7 @@ function jsonpRequest(parameters) {
 }
 async function sendSubmission(payload) { const encoded=toBase64Url(JSON.stringify(payload));const chunks=encoded.match(/.{1,650}/g)||[''];const session=(crypto.randomUUID?crypto.randomUUID():`${Date.now()}_${Math.random().toString(36).slice(2)}`).replace(/-/g,'');let result;for(let i=0;i<chunks.length;i++)result=await jsonpRequest({action:'chunk',session,index:i,total:chunks.length,data:chunks[i]});if(!result?.complete)throw new Error('Submission belum diterima lengkap.');return result; }
 async function submitMission() {
+  if (SITE_LOCKED) { toast(SITE_LOCK_MESSAGE, 'bad'); return; }
   if (sessionStarted && remainingSeconds() <= 0) updateTimer();
   if(!sessionStarted||sessionFinished){toast('Sesi latihan belum aktif atau sudah berakhir.','bad');return;}
   const name=$('#studentName').value.trim();if(!name){toast('Isi nama lengkap siswa terlebih dahulu.','bad');$('#studentName').focus();return;}if(!lastSubmission||lastSubmission.code!==getProjectCodeSnapshot()||lastSubmission.task!==tasks[currentTask].title){toast('Jalankan Check Tests kembali sebelum submit.','bad');return;}
